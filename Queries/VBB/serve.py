@@ -12,11 +12,14 @@ from urllib.request import Request, urlopen
 from threading import Event, Thread
 import yaml
 from trip_state import reconcile
+from settings_store import SettingsStore
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 REFRESH_INTERVAL_S = 1.01
 
+DEFAULT_REGION = {'west': 13.09, 'east': 13.76, 'south': 52.33, 'north': 52.65}
+settings = SettingsStore(HERE / 'settings.json', {'region': DEFAULT_REGION})
 
 def wait_for_next_refresh(stop, started):
     """Space cycle starts below 60/minute; slow cycles never cause catch-up bursts."""
@@ -178,6 +181,8 @@ def main():
                 payload, mime = (HERE / 'map.css').read_bytes(), 'text/css; charset=utf-8'
             elif self.path == '/app.js':
                 payload, mime = (HERE / 'app.js').read_bytes(), 'text/javascript; charset=utf-8'
+            elif self.path == '/settings':
+                payload, mime = json.dumps(settings.get()[1]).encode('utf-8'), 'application/json; charset=utf-8'
             elif self.path == '/latest.geojson':
                 if Handler.error or not (output / 'latest.geojson').exists():
                     self.send_error(503, 'Refresh failed; retained snapshot is not current')
@@ -197,6 +202,26 @@ def main():
             self.send_header('Content-Length', str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
+
+        def do_POST(self):
+            if self.path != '/settings':
+                self.send_error(404)
+                return
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                if length > 10_000:
+                    raise ValueError('request too large')
+                changes = json.loads(self.rfile.read(length))
+                _, data = settings.update(changes)
+            except (ValueError, KeyError, TypeError) as e:
+                self.send_error(400, str(e))
+                return
+            body = json.dumps(data).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
     stop = Event()
     def update_loop():

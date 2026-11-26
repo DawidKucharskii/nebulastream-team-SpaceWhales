@@ -42,11 +42,22 @@ map.on('mousemove', e => {
     if (drawStart) drawnRect.setBounds([drawStart, e.latlng]);
 });
 
-map.on('mouseup', () => {
+map.on('mouseup', async () => {
     if (!drawStart) return;
     drawStart = null;
     const b = drawnRect.getBounds();
-    console.log('west, east, south, north:', b.getWest(), b.getEast(), b.getSouth(), b.getNorth());
+    const region = { west: b.getWest(), east: b.getEast(), south: b.getSouth(), north: b.getNorth() };
+    try {
+        const res = await fetch('/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ region })
+        });
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        console.log('Saved settings:', await res.json());
+    } catch (err) {
+        console.error('Could not save region:', err);
+    }
 });
 
 let layer, region;
@@ -101,3 +112,20 @@ async function poll() {
     setTimeout(poll, 2000);
 }
 poll();
+
+async function loadSettings() {
+    try {
+        const res = await fetch('/settings', { cache: 'no-store' });
+        if (!res.ok) return;
+        const { region } = await res.json();
+        if (region) {
+            drawnRect = L.rectangle(
+                [[region.south, region.west], [region.north, region.east]],
+                { color: '#e67e22', weight: 2 }
+            ).addTo(map);
+        }
+    } catch (err) {
+        console.error('Could not load settings:', err);
+    }
+}
+loadSettings();
