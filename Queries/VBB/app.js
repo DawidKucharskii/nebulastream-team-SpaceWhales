@@ -13,6 +13,24 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let drawMode = false, drawStart = null, drawnRect = null;
 
+const themeBtn = document.getElementById('theme-toggle');
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    themeBtn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+}
+
+let theme = null;
+try { theme = localStorage.getItem('theme'); } catch {}
+if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+applyTheme(theme);
+
+themeBtn.onclick = () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', theme); } catch {}
+    applyTheme(theme);
+};
 
 const DrawControl = L.Control.extend({
     onAdd() {

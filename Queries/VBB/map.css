@@ -1,13 +1,69 @@
 @import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap');
 
 /* Main Settings for CSS*/
-body { font: 16px 'Josefin Sans', system-ui, sans-serif; margin: 20px; }
+body { font: 16px 'Josefin Sans', system-ui, sans-serif; margin: 20px;
+    background: var(--bg); color: var(--text); }
 #map { height: 70vh; }
 p { max-width: 1000px; }
 
 /* separately for Leaflet: */
 .leaflet-container { font-family: 'Josefin Sans', system-ui, sans-serif; }
 
-.draw-btn { width: 34px; height: 34px; font-size: 18px; background: #fff;
-    border: 2px solid rgba(0,0,0,.2); border-radius: 4px; cursor: pointer; }
+.draw-btn { width: 34px; height: 34px; font-size: 18px; cursor: pointer;
+    background: var(--surface); color: var(--text);
+    border: 2px solid var(--border); border-radius: 4px; }
 .draw-btn.active { background: #e67e22; color: #fff; }
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: -20px -20px 20px;
+    padding: 12px 20px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 6px var(--shadow);
+}
+
+.topbar h1 {margin: 0; font-size: 1.5rem}
+
+:root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --text: #1a1a1a;
+    --muted: #555;
+    --border: #ddd;
+    --shadow: rgba(0, 0, 0, .08);
+    color-scheme: light;
+}
+:root[data-theme="dark"] {
+    --bg: #121417;
+    --surface: #1b1e23;
+    --text: #e6e6e6;
+    --muted: #a0a0a0;
+    --border: #2c3036;
+    --shadow: rgba(0, 0, 0, .4);
+    color-scheme: dark;
+}
+
+#theme-toggle { font-size: 1.2rem; background: none; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; }
+
+[data-theme="dark"] .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9);
+}
+[data-theme="dark"] .leaflet-container { background: var(--surface); }
+
+/* Zoom buttons, popups, attribution */
+[data-theme="dark"] .leaflet-bar a {
+    background: var(--surface); color: var(--text); border-color: var(--border); }
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip { background: var(--surface); color: var(--text); }
+[data-theme="dark"] .leaflet-control-attribution {
+    background: rgba(27, 30, 35, .8); color: var(--muted); }
+[data-theme="dark"] .leaflet-control-attribution a { color: #8ab4f8; }
