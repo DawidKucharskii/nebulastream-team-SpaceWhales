@@ -176,6 +176,8 @@ def main():
                 payload, mime = (HERE / 'map.html').read_bytes(), 'text/html; charset=utf-8'
             elif self.path == '/map.css':
                 payload, mime = (HERE / 'map.css').read_bytes(), 'text/css; charset=utf-8'
+            elif self.path == '/app.js':
+                payload, mime = (HERE / 'app.js').read_bytes(), 'text/javascript; charset=utf-8'
             elif self.path == '/latest.geojson':
                 if Handler.error or not (output / 'latest.geojson').exists():
                     self.send_error(503, 'Refresh failed; retained snapshot is not current')

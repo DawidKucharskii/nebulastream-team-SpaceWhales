@@ -7,3 +7,7 @@ p { max-width: 1000px; }
 
 /* separately for Leaflet: */
 .leaflet-container { font-family: 'Josefin Sans', system-ui, sans-serif; }
+
+.draw-btn { width: 34px; height: 34px; font-size: 18px; background: #fff;
+    border: 2px solid rgba(0,0,0,.2); border-radius: 4px; cursor: pointer; }
+.draw-btn.active { background: #e67e22; color: #fff; }
