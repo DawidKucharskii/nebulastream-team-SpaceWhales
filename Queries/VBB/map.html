@@ -41,7 +41,12 @@ async function display(load) {
       }),
       onEachFeature: (feature, marker) => {
         const p = feature.properties, popup = document.createElement('div');
-        popup.textContent = `${p.line} trip ${p.trip_id} (${p.service_date}) → ${p.next_stop} | delay: ${p.delay_s == null ? 'unknown' : p.delay_s + ' s'} | update age at snapshot: ${p.update_age_s} s | ESTIMATED`;
+        // AI: Dataset L has numeric IDs, not the trip/stop display metadata used by the live feed.
+        const identity = p.trip_id
+          ? `${p.line || 'BVG'} trip ${p.trip_id} (${p.service_date || 'date unknown'}) → ${p.next_stop || 'next stop unknown'}`
+          : `ID ${p.id}`;
+        const updateAge = Number.isFinite(p.update_age_s) ? `${p.update_age_s} s` : 'unknown';
+        popup.textContent = `${identity} | delay: ${p.delay_s == null ? 'unknown' : p.delay_s + ' s'} | update age at snapshot: ${updateAge} | ESTIMATED`;
         if ('nes_in_region' in p) popup.textContent += ` | NES region: ${p.nes_in_region ? 'inside' : 'outside'} | NES late + region: ${p.nes_late_in_region}`;
         marker.bindPopup(popup);
       }
