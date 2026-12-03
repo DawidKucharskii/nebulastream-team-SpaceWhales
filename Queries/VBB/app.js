@@ -76,7 +76,10 @@ themeBtn.onclick = () => {
 const DrawControl = L.Control.extend({
     onAdd() {
         const btn = L.DomUtil.create('button', 'draw-btn');
-        btn.textContent = '▭';
+        btn.innerHTML = `<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
+                        <rect x="1" y="1" width="16" height="12" fill="none" stroke="currentColor" stroke-width="2"/>
+                        </svg>`;
+        btn.setAttribute('aria-label', t('drawRegion'));
         btn.title = t('drawRegion');
         L.DomEvent.disableClickPropagation(btn);
         btn.onclick = () => {
@@ -94,7 +97,7 @@ map.on('mousedown', e => {
     if (!drawMode) return;
     drawStart = e.latlng;
     if (drawnRect) map.removeLayer(drawnRect);
-    drawnRect = L.rectangle([drawStart, drawStart], { color: '#e67e22', weight: 2 }).addTo(map);
+    drawnRect = L.rectangle([drawStart, drawStart], { color: '#11796d', weight: 2 }).addTo(map);
 });
 
 map.on('mousemove', e => {

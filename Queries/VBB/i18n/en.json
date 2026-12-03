@@ -2,7 +2,7 @@
   "otherLang": "\uD83C\uDDE9\uD83C\uDDEA",
   "switchLang": "Sprache auf Deutsch stellen",
   "title": "Berlin Mobility Twin - Live Refresh",
-  "intro": "Positions are straight-line estimates between stops. Red means the next arrival is predicted more than three minutes late; gray means delay is unknown. Colors and region membership come from NebulaStream query results. The orange rectangle is the spatial region used by the NES query. Positions themselves are estimated.",
+  "intro": "Positions are straight-line estimates between stops. Red means the next arrival is predicted more than three minutes late; gray means delay is unknown. Colors and region membership come from NebulaStream query results. The orange rectangle is the spatial region used by the NES query. Positions themselves are estimated. \nUse the button with the rectangle inside at the top left corner of the map to draw the rectangle.",
   "footer": "Data: VBB, CC BY 4.0. Estimated positions derived from stop-time predictions.",
   "noSnapshot": "No snapshot loaded",
   "nesRegion": "NES query region",

@@ -12,7 +12,7 @@ p { max-width: 1000px; }
 .draw-btn { width: 34px; height: 34px; font-size: 18px; cursor: pointer;
     background: var(--surface); color: var(--text);
     border: 2px solid var(--border); border-radius: 4px; }
-.draw-btn.active { background: #e67e22; color: #fff; }
+.draw-btn.active { background: #11796d; color: #fff; }
 
 .topbar {
     position: sticky;

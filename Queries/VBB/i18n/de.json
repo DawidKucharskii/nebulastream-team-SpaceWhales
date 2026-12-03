@@ -1,9 +1,9 @@
 {
-  
+
   "otherLang": "\uD83C\uDDEC\uD83C\uDDE7",
   "switchLang": "Switch to English",
   "title": "Berlin Mobility Twin - Live Refresh",
-  "intro": "Positionen sind geradlinige Schätzungen zwischen Haltestellen. Rot bedeutet, dass die nächste Ankunft voraussichtlich mehr als drei Minuten verspätet ist; grau bedeutet, dass die Verspätung unbekannt ist. Farben und Regionszugehörigkeit stammen aus NebulaStream-Abfrageergebnissen. Das orangefarbene Rechteck ist die räumliche Region der NES-Abfrage. Die Positionen selbst sind geschätzt.",
+  "intro": "Positionen sind geradlinige Schätzungen zwischen Haltestellen. Rot bedeutet, dass die nächste Ankunft voraussichtlich mehr als drei Minuten verspätet ist; grau bedeutet, dass die Verspätung unbekannt ist. Farben und Regionszugehörigkeit stammen aus NebulaStream-Abfrageergebnissen. Das orangefarbene Rechteck ist die räumliche Region der NES-Abfrage. Die Positionen selbst sind geschätzt. \nNutze den Button mit dem Rechteck links oben auf der Karte, um das Rechteck zu zeichnen.",
   "footer": "Daten: VBB, CC BY 4.0. Geschätzte Positionen, abgeleitet aus Prognosen der Haltestellenzeiten.",
   "noSnapshot": "Kein Snapshot geladen.",
   "nesRegion": "NES-Abfrageregion",
