@@ -183,6 +183,8 @@ def main():
                 payload, mime = (HERE / 'app.js').read_bytes(), 'text/javascript; charset=utf-8'
             elif self.path == '/settings':
                 payload, mime = json.dumps(settings.get()[1]).encode('utf-8'), 'application/json; charset=utf-8'
+            elif self.path in ('/i18n/en.json', '/i18n/de.json'):
+                payload, mime = (HERE / self.path.lstrip('/')).read_bytes(), 'application/json; charset=utf-8'
             elif self.path == '/latest.geojson':
                 if Handler.error or not (output / 'latest.geojson').exists():
                     self.send_error(503, 'Refresh failed; retained snapshot is not current')

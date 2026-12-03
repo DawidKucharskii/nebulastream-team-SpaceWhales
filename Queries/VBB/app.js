@@ -11,14 +11,55 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
 }).addTo(map);
 
+// ── Translations ──
+let T = {};
+let lang = null;
+try { lang = localStorage.getItem('lang'); } catch {}
+if (lang !== 'de' && lang !== 'en') lang = navigator.language.startsWith('de') ? 'de' : 'en';
+
+async function loadTranslations() {
+    const [en, de] = await Promise.all(['en', 'de'].map(async l => {
+        const res = await fetch(`/i18n/${l}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`/i18n/${l}.json: ${res.status}`);
+        return res.json();
+    }));
+    T = { en, de };
+}
+
+// t('summary', {n: 12, age: 5}) → "12 estimated positions; feed age 5 s. …"
+function t(key, params = {}) {
+    const text = T[lang]?.[key] ?? T.en?.[key] ?? key;
+    return text.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`);
+}
+
+const langBtn = document.getElementById('lang-toggle');
+
+function applyLanguage() {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+    langBtn.textContent = t('otherLang');
+    langBtn.title = t('switchLang');
+    const drawBtn = document.querySelector('.draw-btn');
+    if (drawBtn) drawBtn.title = t('drawRegion');
+    applyTheme(theme);   // so the theme button's tooltip switches language too
+}
+
+langBtn.onclick = () => {
+    lang = lang === 'de' ? 'en' : 'de';
+    try { localStorage.setItem('lang', lang); } catch {}
+    applyLanguage();
+};
+
 let drawMode = false, drawStart = null, drawnRect = null;
 
 const themeBtn = document.getElementById('theme-toggle');
 
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
+    /* Emojis are from https://emojipedia.org/sun and https://emojipedia.org/crescent-moon*/
     themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-    themeBtn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    themeBtn.title = theme === 'dark' ? t('themeToLight') : t('themeToDark');
 }
 
 let theme = null;
@@ -36,7 +77,7 @@ const DrawControl = L.Control.extend({
     onAdd() {
         const btn = L.DomUtil.create('button', 'draw-btn');
         btn.textContent = '▭';
-        btn.title = 'Draw a region';
+        btn.title = t('drawRegion');
         L.DomEvent.disableClickPropagation(btn);
         btn.onclick = () => {
             drawMode = !drawMode;
@@ -85,7 +126,7 @@ async function display(load) {
     if (region) { map.removeLayer(region); region = null; }
     try {
         const data = await load();
-        if (!data.metadata.query_result_counts) throw new Error('Missing NebulaStream results');
+        if (!data.metadata.query_result_counts) throw new Error(t('missingNes'));
 
         const [west, east, south, north] = data.metadata.bbox;
         region = L.rectangle([[south, west], [north, east]], {
@@ -100,50 +141,43 @@ async function display(load) {
             }),
             onEachFeature: (feature, marker) => {
                 const p = feature.properties, popup = document.createElement('div');
-                popup.textContent = `${p.line} trip ${p.trip_id} (${p.service_date}) → ${p.next_stop} | delay: ${p.delay_s == null ? 'unknown' : p.delay_s + ' s'} | update age at snapshot: ${p.update_age_s} s | ESTIMATED`;
-                if ('nes_in_region' in p) popup.textContent += ` | NES region: ${p.nes_in_region ? 'inside' : 'outside'} | NES late + region: ${p.nes_late_in_region}`;
+                popup.textContent = t('popup', {
+                    line: p.line, trip: p.trip_id, date: p.service_date, stop: p.next_stop,
+                    delay: p.delay_s == null ? t('unknown') : `${p.delay_s} s`,
+                    age: p.update_age_s
+                });
+                if ('nes_in_region' in p) popup.textContent += t('popupNes', {
+                    where: p.nes_in_region ? t('inside') : t('outside'),
+                    lateInRegion: p.nes_late_in_region
+                });
                 marker.bindPopup(popup);
             }
-        }).addTo(map);
+        }).addTo(map).bindTooltip(t('nesRegion'));
 
         const age = Math.round(Date.now() / 1000 - data.metadata.feed_timestamp);
-        status.textContent = `${age > 300 || age < -60 ? 'STALE / CLOCK MISMATCH' : 'AUTO-REFRESH'}: ${new Date(data.metadata.feed_timestamp * 1000).toISOString()} — ${data.features.length} estimated positions; feed age ${age} s. Incomplete coverage.`;
+        status.textContent = `${age > 300 || age < -60 ? t('stale') : t('live')}: ${new Date(data.metadata.feed_timestamp * 1000).toISOString()} — ${t('summary', { n: data.features.length, age })}`;
         if (data.metadata.query_result_counts) {
             const c = data.metadata.query_result_counts;
             const outside = data.features.length - c.nes_in_region;
-            status.textContent += ` | NebulaStream: ${c.nes_late} late, ${c.nes_in_region} in region (thick outline), ${outside} outside region, ${c.nes_late_in_region} late and in region.`;
+            status.textContent += ' | ' + t('nes', { late: c.nes_late, inRegion: c.nes_in_region, outside, lateInRegion: c.nes_late_in_region });
         }
         if (data.metadata.state_counts) {
-            status.textContent += ' | Trip states: ' + Object.entries(data.metadata.state_counts).map(([key, count]) => `${count} ${key}`).join(', ');
+            status.textContent += ` | ${t('states')}: ` + Object.entries(data.metadata.state_counts).map(([key, count]) => `${count} ${key}`).join(', ');
         }
         if (data.metadata.query_id) {
-            status.textContent += ` | Continuous NES query: ${data.metadata.query_id} (LatestByKey).`;
+            status.textContent += ' | ' + t('query', { id: data.metadata.query_id });
         }
-    } catch (error) { status.textContent = `Cannot load snapshot: ${error.message}`; }
+    } catch (error) { status.textContent = t('cannotLoad', { msg: error.message }); }
 }
-async function poll() {
-    await display(async () => {
-        const response = await fetch('/latest.geojson', {cache: 'no-store'});
-        if (!response.ok) throw new Error('Refresh unavailable; no current positions shown');
-        return response.json();
-    });
-    setTimeout(poll, 2000);
-}
-poll();
-
-async function loadSettings() {
+async function init() {
     try {
-        const res = await fetch('/settings', { cache: 'no-store' });
-        if (!res.ok) return;
-        const { region } = await res.json();
-        if (region) {
-            drawnRect = L.rectangle(
-                [[region.south, region.west], [region.north, region.east]],
-                { color: '#e67e22', weight: 2 }
-            ).addTo(map);
-        }
+        await loadTranslations();
     } catch (err) {
-        console.error('Could not load settings:', err);
+        console.error('Could not load translations:', err);   // the page still works, showing key names
     }
+    applyLanguage();
+    document.getElementById('status').textContent = t('noSnapshot');
+    loadSettings();
+    poll();
 }
-loadSettings();
+init();

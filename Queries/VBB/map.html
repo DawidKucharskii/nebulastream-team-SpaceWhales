@@ -1,21 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
-    <meta charset="utf-8">
-    <header class = "topbar">
-        <h1>Berlin Mobility Twin</h1>
-        <h2>Live Refresh</h2>
-        <button id="theme-toggle" type="button">🌙</button>
-    </header>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="/map.css">
-    <p>Positions are straight-line estimates between stops.
-    Red means the next arrival is predicted more than three minutes late; gray means delay is unknown.
-    Colors and region membership come from NebulaStream query results.
-    The dashed blue rectangle is the spatial region used by the NES query.
-    Positions themselves are estimated.</p>
-    <p id="status">No snapshot loaded.</p>
-    <div id="map"></div>
-    <p>Data: VBB, CC BY 4.0. Estimated positions derived from stop-time predictions.</p>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="/app.js"> </script>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Berlin mobility twin — live refresh</title>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <link rel="stylesheet" href="/map.css">
+    </head>
+    <body>
+        <header class="topbar">
+            <h1 data-i18n="title">Berlin mobility twin — live refresh</h1>
+            <div class="topbar-buttons">
+                <button id="lang-toggle" type="button">DE</button>
+                <button id="theme-toggle" type="button">🌙</button>
+            </div>
+        </header>
+        <p data-i18n="intro">Positions are straight-line estimates between stops. Red means the next arrival is predicted more than three minutes late; gray means delay is unknown. Colors and region membership come from NebulaStream query results. The dashed blue rectangle is the spatial region used by the NES query. Positions themselves are estimated.</p>
+        <p id="status">No snapshot loaded.</p>
+        <div id="map"></div>
+        <p data-i18n="footer">Data: VBB, CC BY 4.0. Estimated positions derived from stop-time predictions.</p>
+
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="/app.js"></script>
+    </body>
 </html>

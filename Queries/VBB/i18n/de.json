@@ -1,0 +1,27 @@
+{
+  
+  "otherLang": "\uD83C\uDDEC\uD83C\uDDE7",
+  "switchLang": "Switch to English",
+  "title": "Berlin Mobility Twin - Live Refresh",
+  "intro": "Positionen sind geradlinige Schätzungen zwischen Haltestellen. Rot bedeutet, dass die nächste Ankunft voraussichtlich mehr als drei Minuten verspätet ist; grau bedeutet, dass die Verspätung unbekannt ist. Farben und Regionszugehörigkeit stammen aus NebulaStream-Abfrageergebnissen. Das orangefarbene Rechteck ist die räumliche Region der NES-Abfrage. Die Positionen selbst sind geschätzt.",
+  "footer": "Daten: VBB, CC BY 4.0. Geschätzte Positionen, abgeleitet aus Prognosen der Haltestellenzeiten.",
+  "noSnapshot": "Kein Snapshot geladen.",
+  "nesRegion": "NES-Abfrageregion",
+  "drawRegion": "Region zeichnen",
+  "themeToDark": "Zum Darkmode wechseln",
+  "themeToLight": "Zum Lightmode wechseln",
+  "live": "AUTO-AKTUALISIERUNG",
+  "stale": "VERALTET / UHRZEIT ABWEICHEND",
+  "summary": "{n} geschätzte Positionen; Feed-Alter {age} s. Unvollständige Abdeckung.",
+  "nes": "NebulaStream: {late} verspätet, {inRegion} in der Region (dicker Rand), {outside} außerhalb, {lateInRegion} verspätet und in der Region.",
+  "states": "Fahrtstatus",
+  "query": "Laufende NES-Abfrage: {id} (LatestByKey).",
+  "missingNes": "NebulaStream-Ergebnisse fehlen",
+  "cannotLoad": "Snapshot kann nicht geladen werden: {msg}",
+  "refreshDown": "Aktualisierung nicht verfügbar; keine aktuellen Positionen",
+  "popup": "{line} Fahrt {trip} ({date}) → {stop} | Verspätung: {delay} | Alter des Updates: {age} s | GESCHÄTZT",
+  "popupNes": " | NES-Region: {where} | NES verspätet + Region: {lateInRegion}",
+  "unknown": "unbekannt",
+  "inside": "innerhalb",
+  "outside": "außerhalb"
+}
