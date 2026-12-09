@@ -60,6 +60,7 @@
 #include <Iterators/BFSIterator.hpp>
 #include <Operators/ProjectionLogicalOperator.hpp>
 #include <Operators/LatestByKeyLogicalOperator.hpp>
+#include <Operators/GridIndexLogicalOperator.hpp>
 #include <Operators/Windows/Aggregations/AvgAggregationLogicalFunction.hpp>
 #include <Operators/Windows/Aggregations/CountAggregationLogicalFunction.hpp>
 #include <Operators/Windows/Aggregations/MaxAggregationLogicalFunction.hpp>
@@ -561,6 +562,23 @@ void AntlrSQLQueryPlanCreator::exitLatestByClause(AntlrSQLParser::LatestByClause
     helper.functionBuilder.clear();
 }
 
+void AntlrSQLQueryPlanCreator::enterGridIndexClause(AntlrSQLParser::GridIndexClauseContext*)
+{
+    helpers.top().isWhereOrHaving = true;
+}
+
+void AntlrSQLQueryPlanCreator::exitGridIndexClause(AntlrSQLParser::GridIndexClauseContext*)
+{
+    auto& helper = helpers.top();
+    helper.isWhereOrHaving = false;
+    if (helper.functionBuilder.size() != 2)
+    {
+        throw InvalidQuerySyntax("GRIDINDEX BY requires a key and VERSION BY expression");
+    }
+    helper.gridIndex = std::move(helper.functionBuilder);
+    helper.functionBuilder.clear();
+}
+
 void AntlrSQLQueryPlanCreator::enterWhereClause(AntlrSQLParser::WhereClauseContext* context)
 {
     helpers.top().isWhereOrHaving = true;
@@ -844,6 +862,12 @@ void AntlrSQLQueryPlanCreator::exitPrimaryQuery(AntlrSQLParser::PrimaryQueryCont
     if (!helpers.top().latestBy.empty())
     {
         auto op = LatestByKeyLogicalOperator::create(helpers.top().latestBy[0], helpers.top().latestBy[1]);
+        queryPlan = queryPlan.withRootOperators({op.withChildrenUnsafe(queryPlan.getRootOperators())});
+    }
+
+    if (!helpers.top().gridIndex.empty())
+    {
+        auto op = GridIndexLogicalOperator::create(helpers.top().gridIndex[0], helpers.top().gridIndex[1]);
         queryPlan = queryPlan.withRootOperators({op.withChildrenUnsafe(queryPlan.getRootOperators())});
     }
 

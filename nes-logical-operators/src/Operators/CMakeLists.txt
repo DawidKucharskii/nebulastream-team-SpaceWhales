@@ -15,6 +15,7 @@ add_source_files(nes-logical-operators
         LogicalOperator.cpp
         SelectionLogicalOperator.cpp
         LatestByKeyLogicalOperator.cpp
+        GridIndexLogicalOperator.cpp
         ProjectionLogicalOperator.cpp
         UnionLogicalOperator.cpp
         IngestionTimeWatermarkAssignerLogicalOperator.cpp
@@ -30,6 +31,7 @@ add_subdirectory(Windows)
 
 add_unreflection_entry(LogicalOperator Selection)
 add_unreflection_entry(LogicalOperator LatestByKey)
+add_unreflection_entry(LogicalOperator GridIndex)
 add_unreflection_entry(LogicalOperator Projection)
 add_unreflection_entry(LogicalOperator Union)
 add_unreflection_entry(LogicalOperator IngestionTimeWatermarkAssigner)

@@ -142,10 +142,13 @@ queryPrimary
     | '(' query ')'                                                         #subquery
     ;
 /// new layout to be closer to traditional SQL
-querySpecification: selectClause fromClause latestByClause? whereClause? windowedAggregationClause? havingClause? sinkClause?;
+querySpecification: selectClause fromClause latestByClause? gridIndexClause? whereClause? windowedAggregationClause? havingClause? sinkClause?;
 
 // LatestByKey precedes WHERE: rejected predicates must still advance keyed versions.
 latestByClause: LATEST BY expression VERSION BY expression;
+
+// GridIndex precedes WHERE: rejected predicates must still advance keyed versions.
+gridIndexClause: GRIDINDEX BY expression VERSION BY expression;
 
 
 fromClause: FROM relation (',' relation)*;
@@ -489,6 +492,7 @@ FOR: 'FOR';
 FROM: 'FROM' | 'from';
 FULL: 'FULL' | 'full';
 LATEST: 'LATEST' | 'latest';
+GRIDINDEX: 'GRIDINDEX' | 'gridindex';
 GROUP: 'GROUP' | 'group';
 GROUPING: 'GROUPING';
 HAVING: 'HAVING' | 'having';
