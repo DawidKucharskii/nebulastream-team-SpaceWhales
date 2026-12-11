@@ -12,6 +12,11 @@
     limitations under the License.
 */
 
+/*
+    Copied and modified from the LatestByKey operator.
+    Code was mostly suggested by Copilot, and then modified by Steffen.
+*/
+
 #include <LoweringRules/LowerToPhysical/LowerToPhysicalGridIndex.hpp>
 
 #include <memory>

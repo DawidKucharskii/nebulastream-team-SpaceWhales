@@ -12,6 +12,10 @@
     limitations under the License.
 */
 
+/*
+    Copied from the LatestByKey operator.
+*/
+
 #pragma once
 
 #include <cstdint>

@@ -11,6 +11,13 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
+
+/*
+    Copied and modified from the LatestByKey operator.
+    Code was planned and started by Steffen, and then completed by inline suggestions from Copilot.
+    Compile errors were fixed with the help of Copilot.
+*/
+
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
@@ -77,6 +84,8 @@ struct QueryResult
     bool delayIsNull;
 };
 
+/// This function performs a rectangle query on the GridIndexOperatorHandler and writes the results into a provided buffer.
+/// The Buffer was written with the help of Copilot, after compile errors were encountered with a nautilus invoke of rectangleQuery that returns a vector of structs.
 uint64_t rectangleQueryInto(OperatorHandler* handler, int8_t* resultBuffer, uint64_t capacity)
 {
     const auto matches = static_cast<GridIndexOperatorHandler*>(handler)->rectangleQuery();
@@ -104,6 +113,9 @@ uint64_t rectangleQueryInto(OperatorHandler* handler, int8_t* resultBuffer, uint
     return matches.size();
 }
 
+/// Creates a NES::Record from a QueryResult entry, using the provided output field mapping.
+/// This function is used to convert the results of a rectangle query into NES::Record objects that can be processed by the downstream operators.
+/// It was created with the help of Copilot.
 NES::Record makeRecord(
     nautilus::val<QueryResult*> entry,
     const GridIndexPhysicalOperator::OutputFields& fields)
@@ -177,10 +189,10 @@ void GridIndexPhysicalOperator::execute(ExecutionContext& ctx, Record& record) c
             executeChild(ctx, result);
         }
     }
+
+    /// If the id is not 1, it follows the same logic as the LatestByKey operator.
     else
     {
-
-
         if (nautilus::invoke(
                 applyEntry,
                 handler,

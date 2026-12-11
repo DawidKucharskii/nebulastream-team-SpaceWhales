@@ -1,0 +1,56 @@
+# Test Query for the GridIndex Operator.
+# used with python Test gridindex.py
+query: |
+  SELECT id, ts, update_ts, batch, state, lon, lat
+  FROM vbb_updates
+  GRIDINDEX BY id VERSION BY update_ts * UINT64(4294967296) + batch
+  INTO GRID_TEST_SINK
+
+sinks:
+  - name: GRID_TEST_SINK
+    host: localhost:8080
+    type: File
+    schema:
+      - {name: ID, type: UINT64}
+      - {name: TS, type: UINT64}
+      - {name: UPDATE_TS, type: UINT64}
+      - {name: BATCH, type: UINT64}
+      - {name: STATE, type: UINT64}
+      - {name: LON, type: FLOAT64}
+      - {name: LAT, type: FLOAT64}
+    config:
+      file_path: Output/vbb/gridtest/results.jsonl
+      output_format: JSON
+      append: "false"
+
+logical:
+  - name: vbb_updates
+    schema:
+      - {name: id, type: UINT64}
+      - {name: ts, type: UINT64}
+      - {name: update_ts, type: UINT64}
+      - {name: batch, type: UINT64}
+      - {name: state, type: UINT64}
+      - {name: lon, type: FLOAT64}
+      - {name: lat, type: FLOAT64}
+      - {name: minLon, type: FLOAT64, nullable: true}
+      - {name: maxLon, type: FLOAT64, nullable: true}
+      - {name: minLat, type: FLOAT64, nullable: true}
+      - {name: maxLat, type: FLOAT64, nullable: true}
+      - {name: delay_s, type: INT64, nullable: true}
+
+physical:
+  - logical: vbb_updates
+    host: localhost:8080
+    type: TCP
+    parser_config:
+      type: JSON
+    source_config:
+      socket_host: host.docker.internal
+      socket_port: "18081"
+      flush_interval_ms: "100"
+
+workers:
+  - host: localhost:8080
+    data_address: localhost:9090
+    max_operators: 10000

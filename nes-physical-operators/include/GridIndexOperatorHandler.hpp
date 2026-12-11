@@ -11,6 +11,13 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
+
+/*
+    Copied and modified from the LatestByKey operator.
+    Code was planned and started by Steffen, and then completed by inline suggestions from Copilot.
+    Compile errors were fixed with the help of Copilot.
+*/
+
 #pragma once
 
 #include <cstddef>
@@ -30,9 +37,8 @@
 
 namespace NES
 {
-/// Per-query version state. Equal versions are first-wins; no silent eviction,
-/// since evicting a key would allow a stale version to become current again.
-/// The output is an upsert changelog, not a retracting table or ordered stream.
+/// A grid index operator handler that maintains a grid of entries based on their longitude and latitude coordinates.
+/// It supports applying entries, updating the active rectangle for filtering, and querying for entries within the active rectangle.
 class GridIndexOperatorHandler final : public OperatorHandler
 {
 public:
@@ -126,7 +132,7 @@ public:
         }
         const bool insideActiveRectangle =
             ((entry.lon >= activeRectangle.minLon && entry.lon <= activeRectangle.maxLon &&
-            entry.lat >= activeRectangle.minLat && entry.lat <= activeRectangle.maxLat) || entry.id == 0); // Always accept rectangle updates
+            entry.lat >= activeRectangle.minLat && entry.lat <= activeRectangle.maxLat) || entry.id == 0); // id 0 is for batch border entries.
 
         return insideActiveRectangle;
     }

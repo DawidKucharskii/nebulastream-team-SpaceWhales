@@ -12,6 +12,10 @@
     limitations under the License.
 */
 
+/*
+    Copied from the LatestByKey operator.
+*/
+
 #include <Operators/GridIndexLogicalOperator.hpp>
 
 #include <algorithm>

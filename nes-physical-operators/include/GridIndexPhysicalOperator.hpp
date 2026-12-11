@@ -11,6 +11,12 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
+
+/*
+    Copied and modified from the LatestByKey operator.
+    Code was planned and started by Steffen, and then completed by inline suggestions from Copilot.
+    Compile errors were fixed with the help of Copilot.
+*/
 #pragma once
 #include <optional>
 #include <utility>
