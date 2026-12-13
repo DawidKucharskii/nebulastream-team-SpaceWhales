@@ -1,0 +1,53 @@
+# AI: Scan the complete latest-active snapshot supplied after each batch.
+query: |
+  SELECT id, ts, update_ts, lon, lat, delay_s,
+    (delay_s > INT64(180)) AS nes_late
+  FROM vbb_snapshot
+  WHERE state == UINT64(1)
+    AND tgeo_at_stbox(MovingPoint(lon, lat, ts), SpatioTemporalBox(
+      FLOAT64(13.375), FLOAT64(13.43), FLOAT64(52.485), FLOAT64(52.54),
+      UINT64(0), UINT64(4102444800)))
+  INTO VBB_FULLSCAN_SINK
+
+sinks:
+  - name: VBB_FULLSCAN_SINK
+    host: localhost:8080
+    type: File
+    schema:
+      - {name: ID, type: UINT64}
+      - {name: TS, type: UINT64}
+      - {name: UPDATE_TS, type: UINT64}
+      - {name: LON, type: FLOAT64}
+      - {name: LAT, type: FLOAT64}
+      - {name: DELAY_S, type: INT64, nullable: true}
+      - {name: NES_LATE, type: BOOLEAN, nullable: true}
+    config:
+      file_path: Output/vbb/fullscan-results.csv
+      output_format: CSV
+      append: "false"
+
+logical:
+  - name: vbb_snapshot
+    schema:
+      - {name: id, type: UINT64}
+      - {name: ts, type: UINT64}
+      - {name: update_ts, type: UINT64}
+      - {name: batch, type: UINT64}
+      - {name: state, type: UINT64}
+      - {name: lon, type: FLOAT64}
+      - {name: lat, type: FLOAT64}
+      - {name: delay_s, type: INT64, nullable: true}
+
+physical:
+  - logical: vbb_snapshot
+    host: localhost:8080
+    type: File
+    parser_config:
+      type: JSON
+    source_config:
+      file_path: Queries/VBB/snapshot.jsonl
+
+workers:
+  - host: localhost:8080
+    data_address: localhost:9090
+    max_operators: 10000

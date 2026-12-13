@@ -1,9 +1,11 @@
+# AI: Return stored latest positions too, so fullscan.py can build a complete
+# active snapshot for its per-batch spatial scan.
 # Long-running NES query. The adapter supplies updates, not query classifications.
 # VERSION orders by VBB update timestamp, then local batch sequence (32 bits each).
 # Equal provider timestamps use observation order, not a known provider revision.
 # Emit false as well as true flags: downstream views must be able to clear alerts.
 query: |
-  SELECT id, ts, update_ts, batch, state,
+  SELECT id, ts, update_ts, batch, state, lon, lat, delay_s,
     (state == UINT64(1) AND delay_s > INT64(180)) AS nes_late,
     (state == UINT64(1) AND tgeo_at_stbox(MovingPoint(lon, lat, ts), SpatioTemporalBox(FLOAT64(13.375), FLOAT64(13.43), FLOAT64(52.485), FLOAT64(52.54), UINT64(0), UINT64(4102444800)))) AS nes_in_region,
     (state == UINT64(1) AND delay_s > INT64(180) AND tgeo_at_stbox(MovingPoint(lon, lat, ts), SpatioTemporalBox(FLOAT64(13.375), FLOAT64(13.43), FLOAT64(52.485), FLOAT64(52.54), UINT64(0), UINT64(4102444800)))) AS nes_late_in_region
@@ -21,6 +23,9 @@ sinks:
       - {name: UPDATE_TS, type: UINT64}
       - {name: BATCH, type: UINT64}
       - {name: STATE, type: UINT64}
+      - {name: LON, type: FLOAT64}
+      - {name: LAT, type: FLOAT64}
+      - {name: DELAY_S, type: INT64, nullable: true}
       - {name: NES_LATE, type: BOOLEAN, nullable: true}
       - {name: NES_IN_REGION, type: BOOLEAN}
       - {name: NES_LATE_IN_REGION, type: BOOLEAN, nullable: true}
