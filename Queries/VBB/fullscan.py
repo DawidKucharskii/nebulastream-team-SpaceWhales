@@ -1,5 +1,7 @@
 """
-VBB Mobility Twin - Dataset L Full Scan Replay with NebulaStream (NES)
+VBB Mobility Twin - Dataset Replay with NebulaStream (NES)
+
+AI-assisted addition: this replay can select a mockup dataset with --dataset.
 
 How to run:
 --------------------------------------------------------------------------------------
@@ -11,6 +13,7 @@ How to run:
 
 3. Terminal 2 (Start this simulation and query pipeline):
    python3 Queries/VBB/fullscan.py
+   Optional: pass --dataset PATH to replay another dataset folder.
 --------------------------------------------------------------------------------------
 """
 
@@ -30,7 +33,7 @@ from serve import ROOT, HERE, command, worker
 
 def get_vehicle_batches(path):
     """
-    Read Dataset L snapshot by snapshot, yielding each batch when the boundary row (ID=0) is reached.
+    AI-assisted wording update: read any selected snapshot dataset, yielding each batch at its ID=0 boundary row.
     Yields dict: {"batch": int, "ts": int, "rows": list_of_records}
     """
     batch_rows = []
@@ -206,14 +209,25 @@ def export_to_map(pipeline, fullscan_rows, output_dir, query_id):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Replay Dataset L and scan the active vehicle snapshot.")
+    # ---AI--- Added dataset selection so this replay can use mockup folders; L remains the default.
+    parser = argparse.ArgumentParser(description="Replay a VBB dataset and scan the active vehicle snapshot.")
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=HERE / "data/TestDatasets-BerlinMobility/L",
+        help="Dataset folder containing vbb_updates.jsonl (default: Dataset L)",
+    )
     parser.add_argument("--speed", type=float, default=1.0,
                         help="Replay speed multiplier; 0 processes batches immediately")
     args = parser.parse_args()
     if args.speed < 0:
         parser.error("--speed must be non-negative")
 
-    dataset_path = HERE / "data/TestDatasets-BerlinMobility/L/vbb_updates.jsonl"
+    # ---AI--- Resolve and validate the selected folder before starting NES.
+    dataset_dir = args.dataset.expanduser().resolve()
+    dataset_path = dataset_dir / "vbb_updates.jsonl"
+    if not dataset_path.is_file():
+        parser.error(f"Dataset JSONL not found: {dataset_path}")
     output_dir = ROOT / "Output/vbb/live"
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -231,6 +245,8 @@ if __name__ == "__main__":
     last_snapshot_ts = None
 
     print("--- Starting NebulaStream Worker and Connecting Continuous Pipeline ---")
+    # ---AI--- Show which source dataset is being replayed.
+    print(f"Dataset: {dataset_dir}")
 
     # ---AI--- Lifecycle management for NES Docker container and NativePipeline (QLatest.yaml)
     with worker(single_thread=True) as container, NativePipeline(container, output_dir) as pipeline:
