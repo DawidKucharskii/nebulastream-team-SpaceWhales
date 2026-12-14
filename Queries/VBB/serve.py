@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import gzip
 from contextlib import contextmanager, nullcontext
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -121,9 +122,14 @@ def refresh(static, output, container=None, pipeline=None):
     with tempfile.TemporaryDirectory(dir=output) as directory:
         stage = Path(directory)
         request = Request('https://production.gtfsrt.vbb.de/data', headers={
-            'User-Agent': 'MobilityNebula-BerlinTwin/0.1 (research prototype)'})
+            'User-Agent': 'MobilityNebula-BerlinTwin/0.1 (+https://github.com/YOUR-ORG/nebulastream-team-SpaceWhales; contact: YOUR-EMAIL)',
+            'Accept-Encoding': 'gzip',
+        })
         with urlopen(request, timeout=20) as response:
-            (stage / 'realtime.pb').write_bytes(response.read())
+            body = response.read()
+            if response.headers.get('Content-Encoding') == 'gzip':
+                body = gzip.decompress(body)
+            (stage / 'realtime.pb').write_bytes(body)
             (stage / 'realtime.headers').write_text(str(response.headers))
         subprocess.run([sys.executable, str(HERE / 'prepare.py'),
                         '--static', str(static), '--realtime', str(stage / 'realtime.pb'),

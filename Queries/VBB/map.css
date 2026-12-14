@@ -3,7 +3,11 @@
 /* Main Settings for CSS*/
 body { font: 16px 'Josefin Sans', system-ui, sans-serif; margin: 20px;
     background: var(--bg); color: var(--text); }
-#map { height: 70vh; }
+#map {
+    height: 70vh;
+    border-radius: 12px;
+    overflow: hidden;
+}
 p { max-width: 1000px; }
 
 /* separately for Leaflet: */
@@ -39,6 +43,12 @@ p { max-width: 1000px; }
     --muted: #555;
     --border: #ddd;
     --shadow: rgba(0, 0, 0, .08);
+    --accent: #0d9488;
+    --ok: #16734b;
+    --late: #c62828;
+    --unknown: #6b7280;
+    --warn: #d97706;
+    --radius: 12px;
     color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -48,6 +58,7 @@ p { max-width: 1000px; }
     --muted: #a0a0a0;
     --border: #2c3036;
     --shadow: rgba(0, 0, 0, .4);
+    --accent: #2dd4bf;
     color-scheme: dark;
 }
 
@@ -68,6 +79,77 @@ p { max-width: 1000px; }
     border-radius: 6px;
     cursor: pointer;
 }
+
+/* ── Top bar ── */
+.topbar { border-bottom: 3px solid var(--accent); }
+.brand { display: flex; align-items: center; gap: 12px; }
+
+#dash-toggle { /* same size as the other two buttons */ }
+#lang-toggle, #theme-toggle, #dash-toggle {
+    width: 44px; height: 36px; display: flex; align-items: center; justify-content: center;
+    padding: 0; font: inherit; font-size: 1.2rem; line-height: 1;
+    background: none; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; cursor: pointer;
+}
+#dash-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── Live indicator ── */
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--unknown); flex-shrink: 0; }
+.live-dot.live  { background: var(--ok); animation: pulse 2s infinite; }
+.live-dot.stale { background: var(--warn); }
+.live-dot.error { background: var(--late); }
+@keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(22, 115, 75, .6); }
+    70%  { box-shadow: 0 0 0 8px rgba(22, 115, 75, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(22, 115, 75, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .live-dot.live { animation: none; } }
+
+/* ── About toggle ── */
+.info { max-width: 1000px; margin-bottom: 8px; }
+.info summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.info p { white-space: pre-line; }
+
+/* ── Layout: map + dashboard ── */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+body.dash-open .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+.dashboard { display: none; }
+body.dash-open .dashboard { display: flex; }
+@media (max-width: 900px) {
+    body.dash-open .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Dashboard ── */
+.dashboard {
+    flex-direction: column; gap: 18px;
+    max-height: 70vh; overflow-y: auto; padding: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: 0 2px 8px var(--shadow);
+}
+.dashboard h2 { margin: 0; font-size: 1.1rem; }
+.dashboard h3 { margin: 0 0 6px; font-size: .9rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.kpi-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpi-late .kpi-value { color: var(--late); }
+
+.bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border); }
+.bar span { height: 100%; width: 0; transition: width .4s ease; }
+.on-time { background: var(--ok); }
+.late    { background: var(--late); }
+.unknown { background: var(--unknown); }
+
+.legend { display: flex; gap: 14px; margin-top: 6px; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+#line-table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+#line-table th, #line-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border); }
+#line-table th { font-weight: 600; color: var(--muted); }
+#line-table .num { text-align: right; }
 
 /* Emoji's in the JSON are from https://emojipedia.org/flag-germany and https://emojipedia.org/flag-united-kingdom*/
 .topbar-buttons { display: flex; gap: 8px; }

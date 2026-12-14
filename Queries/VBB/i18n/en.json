@@ -22,5 +22,20 @@
   "popupNes": " | NES region: {where} | NES late + region: {lateInRegion}",
   "unknown": "unknown",
   "inside": "inside",
-  "outside": "outside"
+  "outside": "outside",
+  "about": "About this map",
+  "dashToggle": "Show or hide the dashboard",
+  "dashTitle": "Inside the region",
+  "kpiCount": "Vehicles",
+  "kpiLate": "Late (> 3 min)",
+  "kpiAvg": "Average delay",
+  "kpiMax": "Highest delay",
+  "onTime": "On time",
+  "late": "Late",
+  "byLine": "By line",
+  "colLine": "Line",
+  "colCount": "Vehicles",
+  "colLate": "Late",
+  "colAvg": "Avg. delay",
+  "dashEmpty": "No vehicles inside the region."
 }

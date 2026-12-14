@@ -23,5 +23,20 @@
   "popupNes": " | NES-Region: {where} | NES verspätet + Region: {lateInRegion}",
   "unknown": "unbekannt",
   "inside": "innerhalb",
-  "outside": "außerhalb"
+  "outside": "außerhalb",
+  "about": "Über diese Karte",
+  "dashToggle": "Dashboard ein- oder ausblenden",
+  "dashTitle": "Innerhalb der Region",
+  "kpiCount": "Fahrzeuge",
+  "kpiLate": "Verspätet (> 3 Min.)",
+  "kpiAvg": "Ø Verspätung",
+  "kpiMax": "Höchste Verspätung",
+  "onTime": "Pünktlich",
+  "late": "Verspätet",
+  "byLine": "Nach Linie",
+  "colLine": "Linie",
+  "colCount": "Fahrzeuge",
+  "colLate": "Verspätet",
+  "colAvg": "Ø Verspätung",
+  "dashEmpty": "Keine Fahrzeuge in der Region."
 }

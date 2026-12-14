@@ -11,12 +11,91 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
 }).addTo(map);
 
-// ── Translations ──
+const dashBtn = document.getElementById('dash-toggle');
+let dashOpen = false;
+try { dashOpen = localStorage.getItem('dash') === 'open'; } catch {}
+
+function applyDash() {
+    document.body.classList.toggle('dash-open', dashOpen);
+    dashBtn.setAttribute('aria-pressed', String(dashOpen));
+    map.invalidateSize();   // the map got narrower or wider; Leaflet must remeasure it
+}
+dashBtn.onclick = () => {
+    dashOpen = !dashOpen;
+    try { localStorage.setItem('dash', dashOpen ? 'open' : 'closed'); } catch {}
+    applyDash();
+};
+applyDash();
+
+function formatDelay(s) {
+    if (s == null) return '–';
+    const sign = s < 0 ? '−' : '+';
+    const a = Math.abs(Math.round(s));
+    return a < 60 ? `${sign}${a} s` : `${sign}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')} min`;
+}
+
+function setLive(state) {
+    document.getElementById('live-dot').className = 'live-dot ' + state;
+}
+
+function updateDashboard(features) {
+    const inside = features.filter(f => f.properties.nes_in_region);
+    const known  = inside.filter(f => f.properties.delay_s != null);
+    const delays = known.map(f => f.properties.delay_s);
+    const late   = inside.filter(f => f.properties.nes_late).length;
+    const avg    = delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : null;
+    const max    = delays.length ? Math.max(...delays) : null;
+
+    document.getElementById('kpi-count').textContent = inside.length;
+    document.getElementById('kpi-late').textContent  = late;
+    document.getElementById('kpi-avg').textContent   = formatDelay(avg);
+    document.getElementById('kpi-max').textContent   = formatDelay(max);
+
+    // Delay bar: on time / late / unknown as shares of all vehicles inside
+    const total = inside.length || 1;
+    const shares = { 'on-time': known.length - late, 'late': late, 'unknown': inside.length - known.length };
+    for (const [cls, n] of Object.entries(shares)) {
+        document.querySelector(`#delay-bar .${cls}`).style.width = `${n / total * 100}%`;
+    }
+
+    // Table per line
+    const byLine = {};
+    for (const f of inside) {
+        const p = f.properties;
+        const g = byLine[p.line] ??= { count: 0, late: 0, sum: 0, known: 0 };
+        g.count++;
+        if (p.nes_late) g.late++;
+        if (p.delay_s != null) { g.sum += p.delay_s; g.known++; }
+    }
+    const rows = Object.entries(byLine).sort(([a], [b]) => a.localeCompare(b)).map(([line, g]) => {
+        const tr = document.createElement('tr');
+        for (const [text, cls] of [[line, ''], [g.count, 'num'], [g.late, 'num'],
+            [formatDelay(g.known ? g.sum / g.known : null), 'num']]) {
+            const td = document.createElement('td');
+            td.textContent = text;
+            if (cls) td.className = cls;
+            tr.append(td);
+        }
+        return tr;
+    });
+    if (!rows.length) {
+        const tr = document.createElement('tr'), td = document.createElement('td');
+        td.colSpan = 4;
+        td.textContent = t('dashEmpty');
+        tr.append(td);
+        rows.push(tr);
+    }
+    document.querySelector('#line-table tbody').replaceChildren(...rows);
+}
+
+// determining translations based on value (de/en)
 let T = {};
 let lang = null;
+let statusIsPlaceholder = true;
 try { lang = localStorage.getItem('lang'); } catch {}
 if (lang !== 'de' && lang !== 'en') lang = navigator.language.startsWith('de') ? 'de' : 'en';
 
+//loads the respective language json
 async function loadTranslations() {
     const [en, de] = await Promise.all(['en', 'de'].map(async l => {
         const res = await fetch(`/i18n/${l}.json`, { cache: 'no-store' });
@@ -35,14 +114,16 @@ function t(key, params = {}) {
 const langBtn = document.getElementById('lang-toggle');
 
 function applyLanguage() {
+    dashBtn.title = t('dashToggle');
     document.documentElement.lang = lang;
     document.title = t('title');
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
     langBtn.textContent = t('otherLang');
     langBtn.title = t('switchLang');
     const drawBtn = document.querySelector('.draw-btn');
+    if (statusIsPlaceholder) document.getElementById('status').textContent = t('noSnapshot');
     if (drawBtn) drawBtn.title = t('drawRegion');
-    applyTheme(theme);   // so the theme button's tooltip switches language too
+    applyTheme(theme);
 }
 
 langBtn.onclick = () => {
@@ -129,6 +210,7 @@ async function display(load) {
     if (region) { map.removeLayer(region); region = null; }
     try {
         const data = await load();
+        statusIsPlaceholder = false;
         if (!data.metadata.query_result_counts) throw new Error(t('missingNes'));
 
         const [west, east, south, north] = data.metadata.bbox;
@@ -158,6 +240,8 @@ async function display(load) {
         }).addTo(map).bindTooltip(t('nesRegion'));
 
         const age = Math.round(Date.now() / 1000 - data.metadata.feed_timestamp);
+        setLive(age > 300 || age < -60 ? 'stale' : 'live');
+        updateDashboard(data.features);
         status.textContent = `${age > 300 || age < -60 ? t('stale') : t('live')}: ${new Date(data.metadata.feed_timestamp * 1000).toISOString()} — ${t('summary', { n: data.features.length, age })}`;
         if (data.metadata.query_result_counts) {
             const c = data.metadata.query_result_counts;
@@ -170,13 +254,17 @@ async function display(load) {
         if (data.metadata.query_id) {
             status.textContent += ' | ' + t('query', { id: data.metadata.query_id });
         }
-    } catch (error) { status.textContent = t('cannotLoad', { msg: error.message }); }
+    } catch (error) {
+        setLive('error');
+        statusIsPlaceholder = false;
+        status.textContent = t('cannotLoad', { msg: error.message });
+    }
 }
 async function init() {
     try {
         await loadTranslations();
     } catch (err) {
-        console.error('Could not load translations:', err);   // the page still works, showing key names
+        console.error('Could not load translations:', err);
     }
     applyLanguage();
     document.getElementById('status').textContent = t('noSnapshot');
