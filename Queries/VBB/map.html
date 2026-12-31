@@ -1,86 +1,94 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<meta charset="utf-8">
-<title>Berlin mobility twin — live refresh</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="/map.css">
-<h1>Berlin mobility twin — live refresh</h1>
-<p>Positions are straight-line estimates between stops.
-Red means the next arrival is predicted more than three minutes late; gray means delay is unknown.
-Colors and region membership come from NebulaStream query results.
-The dashed blue rectangle is the spatial region used by the NES query.
-Positions themselves are estimated.</p>
-<p id="status">No snapshot loaded.</p>
-<div id="map"></div>
-<p>Data: VBB, CC BY 4.0. Estimated positions derived from stop-time predictions.</p>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-    //setting bounds of the map, adding padding for panning, creating map and setting bounds for zoom
-    const berlinBounds = L.latLngBounds([52.33, 13.08], [52.68, 13.70]);
-    const panBounds = berlinBounds.pad(0.15)
-    const map = L.map('map', {maxBounds: panBounds, maxBoundsViscosity: 1.0});
-    map.setMinZoom(map.getBoundsZoom(berlinBounds));
-    map.fitBounds(berlinBounds);
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Berlin mobility twin — live refresh</title>
+        <!-- Leaflet Stylesheet -->
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <!-- own css-Stylesheet -->
+        <link rel="stylesheet" href="/map.css">
+    </head>
+    <body>
+    <header class="topbar">
+        <div class="brand">
+            <span id="live-dot" class="live-dot" aria-hidden="true"></span>
+            <h1 data-i18n="title">Berlin Mobility Twin - Live Refresh</h1>
+        </div>
+        <div class="topbar-buttons">
+            <button id="dash-toggle" type="button" aria-pressed="false">
+                <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">
+                    <rect x="1" y="8" width="4" height="7" fill="currentColor"/>
+                    <rect x="7" y="4" width="4" height="11" fill="currentColor"/>
+                    <rect x="13" y="1" width="4" height="14" fill="currentColor"/>
+                </svg>
+            </button>
+            <button id="lang-toggle" type="button">DE</button>
+            <button id="theme-toggle" type="button">🌙</button>
+        </div>
+    </header>
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
-    }).addTo(map);
-    let layer, region, fitted = false;
-    async function display(load) {
-      const status = document.getElementById('status');
-      if (layer) { map.removeLayer(layer); layer = null; }
-      if (region) { map.removeLayer(region); region = null; }
-      try {
-        const data = await load();
-        if (!data.metadata.query_result_counts) throw new Error('Missing NebulaStream results');
-        // Same west/east/south/north values used to construct the query's SpatioTemporalBox.
-        const [west, east, south, north] = data.metadata.bbox;
-        region = L.rectangle([[south, west], [north, east]], {
-          color: '#2463eb', weight: 2, dashArray: '8 6', fillOpacity: 0.04
-        }).addTo(map).bindTooltip('NES query region');
-        region.bringToBack();
-        layer = L.geoJSON(data, {
-          pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
-            radius: 8, color: feature.properties.delay_s == null ? '#666' :
-              feature.properties.nes_late ? '#c62828' : '#16734b',
-            fillOpacity: 0.8, weight: feature.properties.nes_in_region ? 5 : 2
-          }),
-          onEachFeature: (feature, marker) => {
-            const p = feature.properties, popup = document.createElement('div');
-            popup.textContent = `${p.line} trip ${p.trip_id} (${p.service_date}) → ${p.next_stop} | delay: ${p.delay_s == null ? 'unknown' : p.delay_s + ' s'} | update age at snapshot: ${p.update_age_s} s | ESTIMATED`;
-            if ('nes_in_region' in p) popup.textContent += ` | NES region: ${p.nes_in_region ? 'inside' : 'outside'} | NES late + region: ${p.nes_late_in_region}`;
-            marker.bindPopup(popup);
-          }
-        }).addTo(map);
-        if (!fitted) {
-          const bounds = region.getBounds();
-          if (layer.getBounds().isValid()) bounds.extend(layer.getBounds());
-          map.fitBounds(bounds, {padding: [20, 20]}); fitted = true;
-        }
-        const age = Math.round(Date.now() / 1000 - data.metadata.feed_timestamp);
-        status.textContent = `${age > 300 || age < -60 ? 'STALE / CLOCK MISMATCH' : 'AUTO-REFRESH'}: ${new Date(data.metadata.feed_timestamp * 1000).toISOString()} — ${data.features.length} estimated positions; feed age ${age} s. Incomplete coverage.`;
-        if (data.metadata.query_result_counts) {
-          const c = data.metadata.query_result_counts;
-          const outside = data.features.length - c.nes_in_region;
-          status.textContent += ` | NebulaStream: ${c.nes_late} late, ${c.nes_in_region} in region (thick outline), ${outside} outside region, ${c.nes_late_in_region} late and in region.`;
-        }
-        if (data.metadata.state_counts) {
-          status.textContent += ' | Trip states: ' + Object.entries(data.metadata.state_counts).map(([key, count]) => `${count} ${key}`).join(', ');
-        }
-        if (data.metadata.query_id) {
-          status.textContent += ` | Continuous NES query: ${data.metadata.query_id} (LatestByKey).`;
-        }
-      } catch (error) { status.textContent = `Cannot load snapshot: ${error.message}`; }
-    }
-      async function poll() {
-        await display(async () => {
-          const response = await fetch('/latest.geojson', {cache: 'no-store'});
-          if (!response.ok) throw new Error('Refresh unavailable; no current positions shown');
-          return response.json();
-        });
-        setTimeout(poll, 2000);
-      }
-      poll();
-</script>
+    <details class="info">
+        <summary data-i18n="about">About this map</summary>
+        <p data-i18n="intro">Positions are straight-line estimates between stops. …</p>
+    </details>
+
+    <p id="status">No snapshot loaded.</p>
+
+    <main class="layout">
+        <div id="map"></div>
+
+        <aside id="dashboard" class="dashboard">
+            <h2 data-i18n="dashTitle">Inside the region</h2>
+
+            <div class="kpis">
+                <div class="kpi">
+                    <span class="kpi-value" id="kpi-count">–</span>
+                    <span class="kpi-label" data-i18n="kpiCount">Vehicles</span>
+                </div>
+                <div class="kpi kpi-late">
+                    <span class="kpi-value" id="kpi-late">–</span>
+                    <span class="kpi-label" data-i18n="kpiLate">Late (&gt; 3 min)</span>
+                </div>
+                <div class="kpi">
+                    <span class="kpi-value" id="kpi-avg">–</span>
+                    <span class="kpi-label" data-i18n="kpiAvg">Average delay</span>
+                </div>
+                <div class="kpi">
+                    <span class="kpi-value" id="kpi-max">–</span>
+                    <span class="kpi-label" data-i18n="kpiMax">Highest delay</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="bar" id="delay-bar">
+                    <span class="on-time"></span><span class="late"></span><span class="unknown"></span>
+                </div>
+                <div class="legend">
+                    <span><i class="on-time"></i><span data-i18n="onTime">On time</span></span>
+                    <span><i class="late"></i><span data-i18n="late">Late</span></span>
+                    <span><i class="unknown"></i><span data-i18n="unknown">unknown</span></span>
+                </div>
+            </div>
+
+            <div>
+                <h3 data-i18n="byLine">By line</h3>
+                <table id="line-table">
+                    <thead><tr>
+                        <th data-i18n="colLine">Line</th>
+                        <th class="num" data-i18n="colCount">Vehicles</th>
+                        <th class="num" data-i18n="colLate">Late</th>
+                        <th class="num" data-i18n="colAvg">Avg. delay</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </aside>
+    </main>
+
+    <p data-i18n="footer">Data: VBB, CC BY 4.0. …</p>
+
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="/app.js"></script>
+    </body>
 </html>
