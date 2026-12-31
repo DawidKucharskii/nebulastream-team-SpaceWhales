@@ -3,6 +3,8 @@
 /* Main Settings for CSS*/
 body { font: 16px 'Josefin Sans', system-ui, sans-serif; margin: 20px;
     background: var(--bg); color: var(--text); }
+
+/* Dimensions of the Map*/
 #map {
     height: 70vh;
     border-radius: 12px;
@@ -13,11 +15,13 @@ p { max-width: 1000px; }
 /* separately for Leaflet: */
 .leaflet-container { font-family: 'Josefin Sans', system-ui, sans-serif; }
 
+/* Button for the Drawing mode, to draw the rectangle*/
 .draw-btn { width: 34px; height: 34px; font-size: 18px; cursor: pointer;
     background: var(--surface); color: var(--text);
     border: 2px solid var(--border); border-radius: 4px; }
 .draw-btn.active { background: #11796d; color: #fff; }
 
+/* Elements of the top bar*/
 .topbar {
     position: sticky;
     top: 0;
@@ -36,6 +40,7 @@ p { max-width: 1000px; }
 
 .topbar h1 {margin: 0; font-size: 1.5rem}
 
+/* Color pallette for light mode*/
 :root {
     --bg: #ffffff;
     --surface: #ffffff;
@@ -51,6 +56,8 @@ p { max-width: 1000px; }
     --radius: 12px;
     color-scheme: light;
 }
+
+/* Color pallette for dark mode*/
 :root[data-theme="dark"] {
     --bg: #121417;
     --surface: #1b1e23;
@@ -62,6 +69,7 @@ p { max-width: 1000px; }
     color-scheme: dark;
 }
 
+/* Icons for changing language and dark-mode*/
 #lang-toggle,
 #theme-toggle {
     width: 44px;
@@ -80,11 +88,12 @@ p { max-width: 1000px; }
     cursor: pointer;
 }
 
-/* ── Top bar ── */
+/* Top bar  */
 .topbar { border-bottom: 3px solid var(--accent); }
 .brand { display: flex; align-items: center; gap: 12px; }
 
-#dash-toggle { /* same size as the other two buttons */ }
+/* for the buttoms in the top bar: */
+#dash-toggle {}
 #lang-toggle, #theme-toggle, #dash-toggle {
     width: 44px; height: 36px; display: flex; align-items: center; justify-content: center;
     padding: 0; font: inherit; font-size: 1.2rem; line-height: 1;
@@ -93,7 +102,8 @@ p { max-width: 1000px; }
 }
 #dash-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-/* ── Live indicator ── */
+
+/* Dots indicating state of the vehicles */
 .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--unknown); flex-shrink: 0; }
 .live-dot.live  { background: var(--ok); animation: pulse 2s infinite; }
 .live-dot.stale { background: var(--warn); }
@@ -105,12 +115,12 @@ p { max-width: 1000px; }
 }
 @media (prefers-reduced-motion: reduce) { .live-dot.live { animation: none; } }
 
-/* ── About toggle ── */
+/* "About the map" section */
 .info { max-width: 1000px; margin-bottom: 8px; }
 .info summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .info p { white-space: pre-line; }
 
-/* ── Layout: map + dashboard ── */
+/* Layout for the map and the dashboard*/
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 body.dash-open .layout { grid-template-columns: minmax(0, 1fr) 340px; }
 .dashboard { display: none; }
@@ -119,7 +129,7 @@ body.dash-open .dashboard { display: flex; }
     body.dash-open .layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ── Dashboard ── */
+/* Layout for the dashboard */
 .dashboard {
     flex-direction: column; gap: 18px;
     max-height: 70vh; overflow-y: auto; padding: 16px;

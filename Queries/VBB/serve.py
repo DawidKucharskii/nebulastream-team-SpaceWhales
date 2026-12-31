@@ -14,6 +14,7 @@ from threading import Event, Thread
 import yaml
 from trip_state import reconcile
 from settings_store import SettingsStore
+from replay import Replay
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -170,7 +171,17 @@ def main():
     parser.set_defaults(continuous=True)
     parser.add_argument('--static', type=Path, default=ROOT / 'Output/vbb/static.zip')
     parser.add_argument('--output', type=Path, default=ROOT / 'Output/vbb/live')
+    parser.add_argument('--replay', type=Path, help='Replay a recorded dataset folder instead of the live VBB feed')
+    parser.add_argument('--replay-interval', type=float, default=2.0, help='Seconds between replayed batches')
     args = parser.parse_args()
+    replay = None
+    if args.replay:
+        if not args.continuous:
+            parser.error('--replay needs the continuous mode')
+        if not (args.replay / 'vbb_updates.jsonl').is_file():
+            parser.error(f'No vbb_updates.jsonl in {args.replay}')
+        replay = Replay(args.replay)
+    bbox = json.loads((HERE / 'map-region.json').read_text())['bbox']
     if not args.static.is_file():
         parser.error('Static GTFS ZIP is missing')
     output = args.output.resolve()
@@ -197,7 +208,7 @@ def main():
                     return
                 payload = (output / 'latest.geojson').read_bytes()
                 at = json.loads(payload)['metadata']['feed_timestamp']
-                if not -60 <= time.time() - at <= 300:
+                if not replay and not -60 <= time.time() - at <= 300:
                     self.send_error(503, 'Feed is stale; no current positions available')
                     return
                 mime = 'application/geo+json'
@@ -232,16 +243,26 @@ def main():
             self.wfile.write(body)
 
     stop = Event()
+    
     def update_loop():
         while not stop.is_set():
             started = time.monotonic()
             try:
-                refresh(args.static, output, container, pipeline)
+                if replay:
+                    if not replay.step(pipeline, output, bbox):
+                        print('Replay finished; the map keeps the last batch. '
+                              'Restart serve.py to replay again.', flush=True)
+                        return
+                else:
+                    refresh(args.static, output, container, pipeline)
                 Handler.error = None
             except Exception as error:
                 Handler.error = str(error)
                 print(f'Refresh failed: {error}', flush=True)
-            wait_for_next_refresh(stop, started)
+            if replay:
+                stop.wait(args.replay_interval)
+            else:
+                wait_for_next_refresh(stop, started)
 
     print(f'Open http://127.0.0.1:{args.port} — VBB refresh target: every {REFRESH_INTERVAL_S:g} s '
           f'(up to {60 / REFRESH_INTERVAL_S:.1f} requests/minute); updates run independently of the map; Ctrl+C stops.', flush=True)

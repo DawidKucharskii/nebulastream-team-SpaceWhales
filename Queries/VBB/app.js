@@ -1,3 +1,4 @@
+
 //setting bounds of the map, adding padding for panning, creating map and setting bounds for zoom
 //numbers for Latitude/Longitude: https://epsg.io/2898-area
 const berlinBounds = L.latLngBounds([52.33, 13.09], [52.65, 13.76]);
@@ -11,22 +12,24 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
 }).addTo(map);
 
-const dashBtn = document.getElementById('dash-toggle');
+//Functionality for the dashboard button
+const dashButton = document.getElementById('dash-toggle');
 let dashOpen = false;
 try { dashOpen = localStorage.getItem('dash') === 'open'; } catch {}
 
 function applyDash() {
     document.body.classList.toggle('dash-open', dashOpen);
-    dashBtn.setAttribute('aria-pressed', String(dashOpen));
-    map.invalidateSize();   // the map got narrower or wider; Leaflet must remeasure it
+    dashButton.setAttribute('aria-pressed', String(dashOpen));
+    map.invalidateSize();
 }
-dashBtn.onclick = () => {
+dashButton.onclick = () => {
     dashOpen = !dashOpen;
     try { localStorage.setItem('dash', dashOpen ? 'open' : 'closed'); } catch {}
     applyDash();
 };
 applyDash();
 
+//format the delay in seconds into readable format
 function formatDelay(s) {
     if (s == null) return '–';
     const sign = s < 0 ? '−' : '+';
@@ -34,11 +37,14 @@ function formatDelay(s) {
     return a < 60 ? `${sign}${a} s` : `${sign}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')} min`;
 }
 
+//sets color of the status dot in top bar
 function setLive(state) {
     document.getElementById('live-dot').className = 'live-dot ' + state;
 }
 
+//functionality of the elements of the dashboard:
 function updateDashboard(features) {
+    //getting the different numbers:
     const inside = features.filter(f => f.properties.nes_in_region);
     const known  = inside.filter(f => f.properties.delay_s != null);
     const delays = known.map(f => f.properties.delay_s);
@@ -58,7 +64,7 @@ function updateDashboard(features) {
         document.querySelector(`#delay-bar .${cls}`).style.width = `${n / total * 100}%`;
     }
 
-    // Table per line
+    //table per line
     const byLine = {};
     for (const f of inside) {
         const p = f.properties;
@@ -95,7 +101,7 @@ let statusIsPlaceholder = true;
 try { lang = localStorage.getItem('lang'); } catch {}
 if (lang !== 'de' && lang !== 'en') lang = navigator.language.startsWith('de') ? 'de' : 'en';
 
-//loads the respective language json
+//loading the respective language json
 async function loadTranslations() {
     const [en, de] = await Promise.all(['en', 'de'].map(async l => {
         const res = await fetch(`/i18n/${l}.json`, { cache: 'no-store' });
@@ -105,16 +111,18 @@ async function loadTranslations() {
     T = { en, de };
 }
 
-// t('summary', {n: 12, age: 5}) → "12 estimated positions; feed age 5 s. …"
+//function for translating
 function t(key, params = {}) {
     const text = T[lang]?.[key] ?? T.en?.[key] ?? key;
     return text.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`);
 }
 
+//finding button in HTML
 const langBtn = document.getElementById('lang-toggle');
 
+// function for setting the current page into the language the user wants
 function applyLanguage() {
-    dashBtn.title = t('dashToggle');
+    dashButton.title = t('dashToggle');
     document.documentElement.lang = lang;
     document.title = t('title');
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
@@ -126,16 +134,20 @@ function applyLanguage() {
     applyTheme(theme);
 }
 
+//functionality for clicking the language button
 langBtn.onclick = () => {
     lang = lang === 'de' ? 'en' : 'de';
     try { localStorage.setItem('lang', lang); } catch {}
     applyLanguage();
 };
 
+
 let drawMode = false, drawStart = null, drawnRect = null;
 
+//finding dark mode button
 const themeBtn = document.getElementById('theme-toggle');
 
+//applying the dark / light theme/mode onto the website
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
     /* Emojis are from https://emojipedia.org/sun and https://emojipedia.org/crescent-moon*/
@@ -143,17 +155,20 @@ function applyTheme(theme) {
     themeBtn.title = theme === 'dark' ? t('themeToLight') : t('themeToDark');
 }
 
+//setting start-theme of the website
 let theme = null;
 try { theme = localStorage.getItem('theme'); } catch {}
 if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 applyTheme(theme);
 
+//functionality for clicking the dark-mode button:
 themeBtn.onclick = () => {
     theme = theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('theme', theme); } catch {}
     applyTheme(theme);
 };
 
+//creating draw button and functionality for drawing
 const DrawControl = L.Control.extend({
     onAdd() {
         const btn = L.DomUtil.create('button', 'draw-btn');
@@ -174,6 +189,7 @@ const DrawControl = L.Control.extend({
 });
 new DrawControl({ position: 'topleft' }).addTo(map);
 
+//functionality when clicking in the map
 map.on('mousedown', e => {
     if (!drawMode) return;
     drawStart = e.latlng;
@@ -181,10 +197,12 @@ map.on('mousedown', e => {
     drawnRect = L.rectangle([drawStart, drawStart], { color: '#11796d', weight: 2 }).addTo(map);
 });
 
+//functionality when moving the mouse while clicking
 map.on('mousemove', e => {
     if (drawStart) drawnRect.setBounds([drawStart, e.latlng]);
 });
 
+//functionality when letting go of clicking
 map.on('mouseup', async () => {
     if (!drawStart) return;
     drawStart = null;
@@ -203,6 +221,8 @@ map.on('mouseup', async () => {
     }
 });
 
+//main functionality; clears old drawings, loading data and checking it;
+// drawing vehicles and updating live dots
 let layer, region;
 async function display(load) {
     const status = document.getElementById('status');
@@ -216,7 +236,7 @@ async function display(load) {
         const [west, east, south, north] = data.metadata.bbox;
         region = L.rectangle([[south, west], [north, east]], {
             color: '#2463eb', weight: 2, dashArray: '8 6', fillOpacity: 0.04
-        }).addTo(map).bindTooltip('NES query region');
+        }).addTo(map).bindTooltip(t('nesRegion'));
         region.bringToBack();
         layer = L.geoJSON(data, {
             pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
@@ -237,7 +257,7 @@ async function display(load) {
                 });
                 marker.bindPopup(popup);
             }
-        }).addTo(map).bindTooltip(t('nesRegion'));
+        }).addTo(map);
 
         const age = Math.round(Date.now() / 1000 - data.metadata.feed_timestamp);
         setLive(age > 300 || age < -60 ? 'stale' : 'live');
@@ -260,6 +280,36 @@ async function display(load) {
         status.textContent = t('cannotLoad', { msg: error.message });
     }
 }
+
+//loading data from the /settings file
+async function loadSettings() {
+    try {
+        const res = await fetch('/settings', { cache: 'no-store' });
+        if (!res.ok) return;
+        const { region: saved } = await res.json();
+        if (saved) {
+            if (drawnRect) map.removeLayer(drawnRect);
+            drawnRect = L.rectangle(
+                [[saved.south, saved.west], [saved.north, saved.east]],
+                { color: '#11796d', weight: 2 }
+            ).addTo(map);
+        }
+    } catch (err) {
+        console.error('Could not load settings:', err);
+    }
+}
+
+//fetching newest data from the server and letting diplay draw it
+async function poll() {
+    await display(async () => {
+        const response = await fetch('/latest.geojson', { cache: 'no-store' });
+        if (!response.ok) throw new Error(t('refreshDown'));
+        return response.json();
+    });
+    setTimeout(poll, 2000);
+}
+
+//runs, when page loads and starts everything in the right order
 async function init() {
     try {
         await loadTranslations();
@@ -267,7 +317,6 @@ async function init() {
         console.error('Could not load translations:', err);
     }
     applyLanguage();
-    document.getElementById('status').textContent = t('noSnapshot');
     loadSettings();
     poll();
 }
