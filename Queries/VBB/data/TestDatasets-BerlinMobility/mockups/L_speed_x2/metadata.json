@@ -1,0 +1,24 @@
+{
+  "dataset": "L_speed_x2",
+  "synthetic": true,
+  "derived_from": "L",
+  "source": "VBB GTFS-Realtime, https://production.gtfsrt.vbb.de/data (VBB, CC BY 4.0)",
+  "static_gtfs_sha256": "1328a75246d9ce72d9a01def4a37ab9bcf36cd87e079c29a0f351daab3b7897d",
+  "lines": "all BVG (244 lines)",
+  "snapshots_recorded": 61,
+  "batches": 34,
+  "first_ts": 1792159432,
+  "last_ts": 1792159736,
+  "rows_excluding_boundaries": 76778,
+  "trip_instances": 2674,
+  "reference_rows": 14549,
+  "reference_count_rows": 136,
+  "late_threshold_s": 180,
+  "transformation": {
+    "kind": "time_compression",
+    "factor": 2.0,
+    "formula": "origin + floor((timestamp - origin) / factor)",
+    "zero_update_timestamp_preserved": true
+  },
+  "license": "Derived from VBB data licensed under CC BY 4.0; attribution retained from Dataset L."
+}

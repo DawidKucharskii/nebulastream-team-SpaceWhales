@@ -1,0 +1,42 @@
+{
+  "dataset": "L_ubahn_only",
+  "synthetic": true,
+  "derived_from": "L",
+  "source": "VBB GTFS-Realtime, https://production.gtfsrt.vbb.de/data (VBB, CC BY 4.0)",
+  "static_gtfs_sha256": "1328a75246d9ce72d9a01def4a37ab9bcf36cd87e079c29a0f351daab3b7897d",
+  "lines": [
+    "U1",
+    "U2",
+    "U3",
+    "U4",
+    "U5",
+    "U6",
+    "U7",
+    "U8",
+    "U9"
+  ],
+  "snapshots_recorded": 61,
+  "batches": 34,
+  "first_ts": 1792159432,
+  "last_ts": 1792160041,
+  "rows_excluding_boundaries": 7690,
+  "trip_instances": 271,
+  "reference_rows": 1224,
+  "reference_count_rows": 136,
+  "late_threshold_s": 180,
+  "transformation": {
+    "kind": "line_filter",
+    "lines": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5",
+      "U6",
+      "U7",
+      "U8",
+      "U9"
+    ]
+  },
+  "license": "Derived from VBB data licensed under CC BY 4.0; attribution retained from Dataset L."
+}

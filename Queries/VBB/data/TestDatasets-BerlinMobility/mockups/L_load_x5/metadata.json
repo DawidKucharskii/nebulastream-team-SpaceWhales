@@ -1,0 +1,24 @@
+{
+  "dataset": "L_load_x5",
+  "synthetic": true,
+  "derived_from": "L",
+  "source": "VBB GTFS-Realtime, https://production.gtfsrt.vbb.de/data (VBB, CC BY 4.0)",
+  "static_gtfs_sha256": "1328a75246d9ce72d9a01def4a37ab9bcf36cd87e079c29a0f351daab3b7897d",
+  "lines": "all BVG (244 lines)",
+  "snapshots_recorded": 61,
+  "batches": 34,
+  "first_ts": 1792159432,
+  "last_ts": 1792160041,
+  "rows_excluding_boundaries": 383890,
+  "trip_instances": 13370,
+  "reference_rows": 72745,
+  "reference_count_rows": 136,
+  "late_threshold_s": 180,
+  "transformation": {
+    "kind": "vehicle_copy",
+    "copies_total": 5,
+    "mock_id_base": 100000000,
+    "coordinate_offset": 0
+  },
+  "license": "Derived from VBB data licensed under CC BY 4.0; attribution retained from Dataset L."
+}
